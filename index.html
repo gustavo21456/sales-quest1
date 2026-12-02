@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SALES QUEST 400K | RPG de Ventas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron & Rajdhani para estética Gamer/Sci-Fi -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['Orbitron', 'sans-serif'],
+                        'body': ['Rajdhani', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#090913',
+                            card: '#121326',
+                            border: '#25284d',
+                            cyan: '#00f0ff',
+                            pink: '#ff0055',
+                            gold: '#ffd700',
+                            purple: '#9d00ff',
+                            green: '#00ff88'
+                        }
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos personalizados para estética Arcade / Neón */
+        body {
+            background-color: #090913;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(157, 0, 255, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(0, 240, 255, 0.12) 0%, transparent 40%),
+                linear-gradient(rgba(18, 19, 38, 0.8) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(18, 19, 38, 0.8) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px;
+            color: #f8fafc;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Brillos de neón */
+        .neon-cyan {
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.4), inset 0 0 8px rgba(0, 240, 255, 0.2);
+        }
+        .neon-gold {
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.45), inset 0 0 8px rgba(255, 215, 0, 0.2);
+        }
+        .neon-pink {
+            box-shadow: 0 0 14px rgba(255, 0, 85, 0.45);
+        }
+        .text-glow-cyan {
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.7);
+        }
+        .text-glow-gold {
+            text-shadow: 0 0 12px rgba(255, 215, 0, 0.8);
+        }
+
+        /* Barra de XP animada */
+        .xp-bar-fill {
+            background: linear-gradient(90deg, #00f0ff, #9d00ff, #ff0055, #ffd700);
+            background-size: 300% 100%;
+            animation: gradientShift 4s ease infinite;
+            transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Animación de sacudida al registrar venta */
+        @keyframes hitShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            20% { transform: translate(-4px, 2px) rotate(-0.5deg); }
+            40% { transform: translate(4px, -2px) rotate(0.5deg); }
+            60% { transform: translate(-3px, -1px) rotate(0deg); }
+            80% { transform: translate(3px, 1px) rotate(0deg); }
+        }
+        .shake-hit {
+            animation: hitShake 0.35s ease-in-out;
+        }
+
+        /* Números flotantes (+XP / +$) */
+        @keyframes floatUpFade {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(0.8);
+            }
+            20% {
+                transform: translateY(-15px) scale(1.15);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-85px) scale(1);
+            }
+        }
+        .floating-xp {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            animation: floatUpFade 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Botones táctiles estilo Arcade */
+        .arcade-btn {
+            transition: all 0.12s ease;
+            position: relative;
+        }
+        .arcade-btn:active {
+            transform: translateY(3px) scale(0.97);
+        }
+
+        /* Scrollbar personalizada */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090913;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #25284d;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00f0ff;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-12 selection:bg-cyber-cyan selection:text-cyber-bg">
+
+    <!-- Canvas para Confeti / Partículas -->
+    <canvas id="fx-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+    <!-- Contenedor Principal -->
+    <div id="app-container" class="max-w-3xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6 space-y-5">
+
+        <!-- BARRA SUPERIOR / HUD -->
+        <header class="flex items-center justify-between bg-cyber-card/90 backdrop-blur-md border border-cyber-border rounded-2xl p-3 sm:p-4 shadow-lg">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-cyber-cyan to-cyber-purple flex items-center justify-center text-2xl shadow-md neon-cyan animate-float">
+                    ⚔️
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-display font-black text-base sm:text-xl tracking-wider text-white">
+                            SALES QUEST <span class="text-cyber-gold text-glow-gold">400K</span>
+                        </h1>
+                    </div>
+                    <p class="text-xs sm:text-sm text-cyan-300/80 font-semibold tracking-wide uppercase">
+                        Misión Principal: $400,000 MXN
+                    </p>
+                </div>
+            </div>
+
+            <!-- Controles HUD: Audio y Opciones -->
+            <div class="flex items-center gap-2">
+                <button id="btn-sound" onclick="toggleSound()" title="Activar/Silenciar Efectos Arcade"
+                    class="arcade-btn p-2.5 sm:p-3 rounded-xl bg-slate-900 border border-cyber-border hover:border-cyber-cyan text-lg flex items-center justify-center">
+                    <span id="sound-icon">🔊</span>
+                </button>
+                <button onclick="openSettingsModal()" title="Respaldo y Reinicio"
+                    class="arcade-btn p-2.5 sm:p-3 rounded-xl bg-slate-900 border border-cyber-border hover:border-cyber-purple text-lg flex items-center justify-center">
+                    ⚙️
+                </button>
+            </div>
+        </header>
+
+        <!-- TARJETA PRINCIPAL DE PROGRESO Y NIVEL (BOSS / XP) -->
+        <section id="hero-card" class="relative overflow-hidden bg-cyber-card border-2 border-cyber-border rounded-3xl p-4 sm:p-6 shadow-2xl">
+            <!-- Etiqueta de Rango y Jefe -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span id="level-badge" class="px-3 py-1 rounded-lg bg-cyber-purple/30 border border-cyber-purple text-purple-200 font-display font-bold text-xs sm:text-sm tracking-wider">
+                        LVL 1 / 10
+                    </span>
+                    <span id="rank-title" class="font-display font-bold text-sm sm:text-lg text-cyber-cyan text-glow-cyan">
+                        Novato del Mostrador
+                    </span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-slate-950/70 px-3 py-1 rounded-full border border-slate-800">
+                    <span class="text-xs text-slate-400 uppercase font-bold">Jefe Actual:</span>
+                    <span id="boss-name" class="text-xs sm:text-sm font-bold text-amber-300">🛡️ Guardián de los $25K</span>
+                </div>
+            </div>
+
+            <!-- Monto Acumulado Gigante -->
+            <div class="text-center my-3 sm:my-5">
+                <p class="text-xs sm:text-sm uppercase tracking-widest text-slate-400 font-bold mb-1">
+                    Botín Acumulado (XP Total)
+                </p>
+                <div class="flex items-baseline justify-center gap-1.5">
+                    <span id="total-sales-display" class="font-display font-black text-4xl sm:text-6xl text-white tracking-tight text-glow-gold">
+                        $0
+                    </span>
+                    <span class="font-display font-bold text-sm sm:text-xl text-cyber-gold">MXN</span>
+                </div>
+                <p id="remaining-goal-text" class="text-xs sm:text-sm text-slate-300 mt-1.5 font-semibold">
+                    Faltan <span class="text-cyber-pink font-bold">$400,000</span> para completar la misión final
+                </p>
+            </div>
+
+            <!-- Barra de Progreso del Nivel Actual -->
+            <div class="space-y-2 mt-4">
+                <div class="flex justify-between text-xs sm:text-sm font-bold">
+                    <span class="text-cyan-300" id="level-xp-text">Nivel: $0 / $25,000</span>
+                    <span class="text-cyber-gold font-display" id="level-percent-text">0%</span>
+                </div>
+                <div class="w-full h-5 sm:h-6 bg-slate-950 rounded-full p-1 border border-slate-700/80 shadow-inner overflow-hidden">
+                    <div id="level-progress-bar" class="xp-bar-fill h-full rounded-full relative" style="width: 0%;">
+                        <div class="absolute inset-0 bg-white/20 animate-pulse"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra Secundaria: Progreso Global hacia $400,000 -->
+            <div class="mt-4 pt-3 border-t border-slate-800/80">
+                <div class="flex justify-between items-center text-xs text-slate-400 mb-1.5 font-semibold">
+                    <span>PROGRESO GLOBAL META 400K</span>
+                    <span id="global-percent-text" class="text-emerald-400 font-display font-bold">0.0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                    <div id="global-progress-bar" class="bg-gradient-to-r from-emerald-500 to-cyber-cyan h-full transition-all duration-500" style="width: 0%;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PANEL DE COMBATE: REGISTRAR VENTAS -->
+        <section class="bg-cyber-card border border-cyber-border rounded-3xl p-4 sm:p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="font-display font-bold text-sm sm:text-base text-white tracking-wider flex items-center gap-2">
+                    <span class="text-cyber-pink text-lg">⚡</span> ATACAR META (REGISTRAR VENTA)
+                </h2>
+                <span class="text-xs text-slate-400 font-semibold">Toca para sumar XP</span>
+            </div>
+
+            <!-- Botones Rápidos Arcade -->
+            <div class="grid grid-cols-3 sm:grid-cols-5 gap-2 sm:gap-2.5">
+                <button onclick="quickSale(500, event)" class="arcade-btn bg-slate-900 hover:bg-slate-800 border-2 border-cyan-500/40 hover:border-cyber-cyan rounded-2xl py-3 px-2 flex flex-col items-center justify-center group">
+                    <span class="text-[11px] text-cyan-400 font-bold uppercase">Golpe Rápido</span>
+                    <span class="font-display font-extrabold text-sm sm:text-base text-white group-hover:text-cyber-cyan">+$500</span>
+                </button>
+                <button onclick="quickSale(1000, event)" class="arcade-btn bg-slate-900 hover:bg-slate-800 border-2 border-cyan-500/50 hover:border-cyber-cyan rounded-2xl py-3 px-2 flex flex-col items-center justify-center group">
+                    <span class="text-[11px] text-cyan-400 font-bold uppercase">Combo</span>
+                    <span class="font-display font-extrabold text-sm sm:text-base text-white group-hover:text-cyber-cyan">+$1,000</span>
+                </button>
+                <button onclick="quickSale(2500, event)" class="arcade-btn bg-slate-900 hover:bg-slate-800 border-2 border-purple-500/50 hover:border-cyber-purple rounded-2xl py-3 px-2 flex flex-col items-center justify-center group">
+                    <span class="text-[11px] text-purple-400 font-bold uppercase">Súper</span>
+                    <span class="font-display font-extrabold text-sm sm:text-base text-white group-hover:text-purple-300">+$2,500</span>
+                </button>
+                <button onclick="quickSale(5000, event)" class="arcade-btn bg-slate-900 hover:bg-slate-800 border-2 border-pink-500/50 hover:border-cyber-pink rounded-2xl py-3 px-2 flex flex-col items-center justify-center group">
+                    <span class="text-[11px] text-pink-400 font-bold uppercase">Ultra</span>
+                    <span class="font-display font-extrabold text-sm sm:text-base text-white group-hover:text-pink-300">+$5,000</span>
+                </button>
+                <button onclick="quickSale(10000, event)" class="arcade-btn col-span-2 sm:col-span-1 bg-gradient-to-br from-amber-500/20 to-yellow-600/20 hover:from-amber-500/30 hover:to-yellow-600/30 border-2 border-cyber-gold/70 hover:border-cyber-gold rounded-2xl py-3 px-2 flex flex-col items-center justify-center group neon-gold">
+                    <span class="text-[11px] text-cyber-gold font-bold uppercase">🔥 Crítico</span>
+                    <span class="font-display font-extrabold text-sm sm:text-base text-cyber-gold">+$10,000</span>
+                </button>
+            </div>
+
+            <!-- Formulario de Venta Personalizada -->
+            <form id="custom-sale-form" onsubmit="handleCustomSale(event)" class="pt-2 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    <div class="sm:col-span-5 relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-display font-bold text-cyber-gold text-base">$</span>
+                        <input type="number" id="custom-amount" min="1" step="any" required placeholder="Monto MXN (ej. 1850)"
+                            class="w-full bg-slate-950 border border-slate-700 focus:border-cyber-cyan rounded-xl pl-8 pr-3 py-3 text-white font-display font-bold text-sm sm:text-base outline-none transition">
+                    </div>
+                    <div class="sm:col-span-7">
+                        <input type="text" id="custom-note" maxlength="50" placeholder="Concepto opcional (ej. Anillo oro, Celular...)"
+                            class="w-full bg-slate-950 border border-slate-700 focus:border-cyber-cyan rounded-xl px-3.5 py-3 text-white font-body font-semibold text-sm sm:text-base outline-none transition">
+                    </div>
+                </div>
+                <button type="submit" id="btn-submit-sale"
+                    class="arcade-btn w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-cyber-cyan via-blue-500 to-cyber-purple text-slate-950 font-display font-black text-sm sm:text-base tracking-wider uppercase shadow-lg hover:brightness-110 flex items-center justify-center gap-2">
+                    <span>💰 REGISTRAR VENTA Y GANAR XP</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- ESTADÍSTICAS DEL JUGADOR (KPIs GAMER) -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+            <div class="bg-cyber-card border border-cyber-border rounded-2xl p-3.5 flex flex-col justify-between">
+                <span class="text-xs text-slate-400 font-bold uppercase flex items-center gap-1">
+                    🔥 Racha (Ventas)
+                </span>
+                <p id="stat-count" class="font-display font-black text-xl sm:text-2xl text-white mt-1">0</p>
+                <span class="text-[11px] text-cyan-400 font-semibold">Misiones cumplidas</span>
+            </div>
+
+            <div class="bg-cyber-card border border-cyber-border rounded-2xl p-3.5 flex flex-col justify-between">
+                <span class="text-xs text-slate-400 font-bold uppercase flex items-center gap-1">
+                    💥 Golpe Crítico
+                </span>
+                <p id="stat-max" class="font-display font-black text-xl sm:text-2xl text-cyber-gold mt-1">$0</p>
+                <span class="text-[11px] text-amber-300/80 font-semibold">Venta más alta</span>
+            </div>
+
+            <div class="bg-cyber-card border border-cyber-border rounded-2xl p-3.5 flex flex-col justify-between">
+                <span class="text-xs text-slate-400 font-bold uppercase flex items-center gap-1">
+                    🎯 Próx. Nivel
+                </span>
+                <p id="stat-next-lvl" class="font-display font-black text-xl sm:text-2xl text-cyber-pink mt-1">$25,000</p>
+                <span class="text-[11px] text-pink-300/80 font-semibold">Para subir rango</span>
+            </div>
+
+            <div class="bg-cyber-card border border-cyber-border rounded-2xl p-3.5 flex flex-col justify-between">
+                <span class="text-xs text-slate-400 font-bold uppercase flex items-center gap-1">
+                    📊 Ticket Medio
+                </span>
+                <p id="stat-avg" class="font-display font-black text-xl sm:text-2xl text-emerald-400 mt-1">$0</p>
+                <span class="text-[11px] text-emerald-300/80 font-semibold">Promedio por venta</span>
+            </div>
+        </section>
+
+        <!-- VITRINA DE TROFEOS Y LOGROS -->
+        <section class="bg-cyber-card border border-cyber-border rounded-3xl p-4 sm:p-6 shadow-xl">
+            <div class="flex items-center justify-between mb-3.5">
+                <h2 class="font-display font-bold text-sm sm:text-base text-white tracking-wider flex items-center gap-2">
+                    <span class="text-cyber-gold text-lg">🏆</span> LOGROS DESBLOQUEABLES
+                </h2>
+                <span id="achievements-counter" class="text-xs font-display font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-cyber-gold border border-slate-700">
+                    0 / 6
+                </span>
+            </div>
+            <div id="achievements-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <!-- Se renderiza dinámicamente con JS -->
+            </div>
+        </section>
+
+        <!-- BITÁCORA DE MISIONES (HISTORIAL DE VENTAS) -->
+        <section class="bg-cyber-card border border-cyber-border rounded-3xl p-4 sm:p-6 shadow-xl">
+            <div class="flex items-center justify-between mb-3.5">
+                <h2 class="font-display font-bold text-sm sm:text-base text-white tracking-wider flex items-center gap-2">
+                    <span class="text-cyber-cyan text-lg">📜</span> BITÁCORA DE VENTAS
+                </h2>
+                <span id="history-badge" class="text-xs text-slate-400 font-semibold">Últimos registros</span>
+            </div>
+
+            <div id="sales-history-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                <!-- Lista de ventas generada por JS -->
+            </div>
+        </section>
+
+    </div>
+
+    <!-- MODAL DE LEVEL UP / VICTORIA ÉPICA -->
+    <div id="levelup-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+        <div class="bg-cyber-card border-2 border-cyber-gold rounded-3xl max-w-md w-full p-6 text-center space-y-4 neon-gold transform transition-all scale-100">
+            <div id="modal-emoji" class="text-6xl animate-bounce">👑</div>
+            <p id="modal-subtitle" class="font-display font-bold text-xs tracking-widest uppercase text-cyber-cyan">
+                ¡JEFE DERROTADO!
+            </p>
+            <h3 id="modal-title" class="font-display font-black text-2xl sm:text-3xl text-cyber-gold text-glow-gold">
+                ¡SUBISTE DE NIVEL!
+            </h3>
+            <p id="modal-desc" class="text-slate-200 text-base font-medium">
+                Has alcanzado un nuevo rango en tu camino hacia los $400,000 MXN.
+            </p>
+            <button onclick="closeLevelUpModal()"
+                class="arcade-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-cyber-gold to-amber-500 text-slate-950 font-display font-black text-sm tracking-wider uppercase shadow-lg">
+                ¡SEGUIR CONQUISTANDO! ⚔️
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL DE CONFIGURACIÓN / RESPALDO / REINICIO -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
+        <div class="bg-cyber-card border border-cyber-border rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="font-display font-bold text-lg text-white flex items-center gap-2">
+                    ⚙️ GESTIÓN DE PARTIDA
+                </h3>
+                <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">✕</button>
+            </div>
+
+            <p class="text-sm text-slate-300">
+                Tus avances se guardan automáticamente en este dispositivo. Aquí puedes respaldar tu progreso o iniciar una nueva temporada.
+            </p>
+
+            <div class="space-y-2.5 pt-1">
+                <button onclick="exportDataJSON()"
+                    class="arcade-btn w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyber-cyan/50 text-cyber-cyan font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+                    💾 DESCARGAR RESPALDO (.JSON)
+                </button>
+
+                <label class="arcade-btn w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-cyber-purple/50 text-purple-300 font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer">
+                    📂 RESTAURAR RESPALDO (.JSON)
+                    <input type="file" id="import-file" accept=".json" onchange="importDataJSON(event)" class="hidden">
+                </label>
+
+                <div class="pt-3 border-t border-slate-800">
+                    <div id="reset-confirm-box" class="hidden bg-red-950/40 border border-red-500/50 rounded-xl p-3 mb-2 text-center space-y-2">
+                        <p class="text-xs text-red-200 font-bold">¿Seguro que deseas borrar todas las ventas y volver a $0?</p>
+                        <div class="flex gap-2">
+                            <button onclick="executeReset()" class="flex-1 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white font-display font-bold text-xs">
+                                SÍ, REINICIAR
+                            </button>
+                            <button onclick="toggleResetConfirm(false)" class="flex-1 py-2 rounded-lg bg-slate-800 text-slate-300 font-display font-bold text-xs">
+                                CANCELAR
+                            </button>
+                        </div>
+                    </div>
+                    <button id="btn-ask-reset" onclick="toggleResetConfirm(true)"
+                        class="arcade-btn w-full py-3 px-4 rounded-xl bg-red-950/30 hover:bg-red-900/40 border border-red-500/40 text-red-400 font-display font-bold text-xs sm:text-sm flex items-center justify-center gap-2">
+                        🗑️ REINICIAR PARTIDA A $0
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST DE NOTIFICACIÓN RÁPIDA -->
+    <div id="toast-banner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform translate-y-4">
+        <div class="bg-slate-900/95 border border-cyber-cyan text-white px-4 py-2.5 rounded-full shadow-xl flex items-center gap-2 text-xs sm:text-sm font-bold">
+            <span id="toast-icon">✨</span>
+            <span id="toast-msg">Notificación</span>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * SALES QUEST 400K - MOTOR DE GAMIFICACIÓN Y PERSISTENCIA
+         * ============================================================================
+         */
+
+        const GOAL_AMOUNT = 400000;
+        const STORAGE_KEY = 'sales_quest_400k_state_v1';
+
+        // Definición de los 10 Niveles Épicos hasta llegar a $400,000 MXN
+        const LEVELS = [
+            { level: 1, min: 0,      max: 25000,  title: "Novato del Mostrador",   boss: "🛡️ Guardián de los $25K" },
+            { level: 2, min: 25000,  max: 55000,  title: "Cazador de Tratos",      boss: "🐺 Lobo del Mercado ($55K)" },
+            { level: 3, min: 55000,  max: 90000,  title: "Mercader Intrépido",     boss: "⚔️ Caballero de Bronce ($90K)" },
+            { level: 4, min: 90000,  max: 130000, title: "Estratega Comercial",    boss: "🔮 Oráculo de Ventas ($130K)" },
+            { level: 5, min: 130000, max: 175000, title: "Maestro Negociador",     boss: "🦁 Titán de Plata ($175K)" },
+            { level: 6, min: 175000, max: 220000, title: "Conquistador de Cuotas",  boss: "⚡ Coloso Eléctrico ($220K)" },
+            { level: 7, min: 220000, max: 270000, title: "Comandante de Élite",     boss: "🔥 Fénix Dorado ($270K)" },
+            { level: 8, min: 270000, max: 320000, title: "Señor de los Cierres",    boss: "🐉 Dragón de Rubí ($320K)" },
+            { level: 9, min: 320000, max: 365000, title: "Emperador del Comercio",  boss: "👁️ Soberano Estelar ($365K)" },
+            { level: 10, min: 365000, max: 400000, title: "Leyenda de los 400K",    boss: "👑 JEFE FINAL: META $400K" }
+        ];
+
+        // Definición de Logros Desbloqueables
+        const ACHIEVEMENTS = [
+            {
+                id: 'first_blood',
+                icon: '🗡️',
+                name: 'Primera Sangre',
+                desc: 'Registra tu primera venta',
+                check: (sales, total) => sales.length >= 1
+            },
+            {
+                id: 'crit_hit',
+                icon: '💥',
+                name: 'Golpe Crítico',
+                desc: 'Una sola venta de $10,000+',
+                check: (sales, total) => sales.some(s => s.amount >= 10000)
+            },
+            {
+                id: 'streak_10',
+                icon: '🔥',
+                name: 'Imparable',
+                desc: 'Completa 10 ventas registradas',
+                check: (sales, total) => sales.length >= 10
+            },
+            {
+                id: 'first_100k',
+                icon: '💎',
+                name: 'Club de los 100K',
+                desc: 'Supera los $100,000 acumulados',
+                check: (sales, total) => total >= 100000
+            },
+            {
+                id: 'halfway',
+                icon: '🌓',
+                name: 'Mitad del Camino',
+                desc: 'Alcanza los $200,000 MXN',
+                check: (sales, total) => total >= 200000
+            },
+            {
+                id: 'champion_400k',
+                icon: '👑',
+                name: 'Campeón 400K',
+                desc: '¡Derrota la meta de $400,000!',
+                check: (sales, total) => total >= 400000
+            }
+        ];
+
+        // Estado de la Aplicación
+        let state = {
+            sales: [], // { id, amount, note, timestamp }
+            soundEnabled: true,
+            unlockedAchievements: [],
+            goalCelebrated: false
+        };
+
+        // Contexto de Audio Web API (Sintetizador Arcade sin archivos externos)
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playArcadeSound(type) {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+
+                if (type === 'coin') {
+                    // Sonido clásico de moneda arcade (B5 -> E6)
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(987.77, now); // B5
+                    osc.frequency.setValueAtTime(1318.51, now + 0.08); // E6
+
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } 
+                else if (type === 'crit') {
+                    // Sonido de golpe crítico / poder
+                    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                    notes.forEach((freq, idx) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+                        gain.gain.setValueAtTime(0.12, now + idx * 0.05);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.05 + 0.25);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + idx * 0.05);
+                        osc.stop(now + idx * 0.05 + 0.25);
+                    });
+                }
+                else if (type === 'levelup') {
+                    // Fanfarria épica de subida de nivel
+                    const melody = [
+                        { f: 523.25, t: 0, d: 0.12 },
+                        { f: 659.25, t: 0.12, d: 0.12 },
+                        { f: 783.99, t: 0.24, d: 0.12 },
+                        { f: 1046.50, t: 0.36, d: 0.35 },
+                        { f: 783.99, t: 0.72, d: 0.15 },
+                        { f: 1046.50, t: 0.88, d: 0.5 }
+                    ];
+                    melody.forEach(n => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(n.f, now + n.t);
+                        gain.gain.setValueAtTime(0.18, now + n.t);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + n.t);
+                        osc.stop(now + n.t + n.d);
+                    });
+                }
+                else if (type === 'delete') {
+                    // Sonido descendente al borrar
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.2);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.2);
+                }
+            } catch (e) {
+                console.warn("Audio no disponible:", e);
+            }
+        }
+
+        // Formateador de moneda MXN
+        function formatMXN(amount) {
+            return '$' + Math.round(amount).toLocaleString('es-MX');
+        }
+
+        // Cargar datos desde localStorage
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = {
+                        sales: Array.isArray(parsed.sales) ? parsed.sales : [],
+                        soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true,
+                        unlockedAchievements: Array.isArray(parsed.unlockedAchievements) ? parsed.unlockedAchievements : [],
+                        goalCelebrated: !!parsed.goalCelebrated
+                    };
+                }
+            } catch (err) {
+                console.error("Error leyendo localStorage:", err);
+            }
+        }
+
+        // Guardar datos en localStorage
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                console.error("Error guardando localStorage:", err);
+                showToast("⚠️ Error al guardar localmente", "⚠️");
+            }
+        }
+
+        // Calcular total vendido
+        function getTotalSales() {
+            return state.sales.reduce((sum, item) => sum + Number(item.amount), 0);
+        }
+
+        // Obtener información del nivel actual basado en el monto total
+        function getLevelInfo(total) {
+            if (total >= GOAL_AMOUNT) {
+                const last = LEVELS[LEVELS.length - 1];
+                return { ...last, currentInLevel: 35000, levelSpan: 35000, percent: 100, isMaxed: true };
+            }
+            for (let i = 0; i < LEVELS.length; i++) {
+                const lvl = LEVELS[i];
+                if (total >= lvl.min && total < lvl.max) {
+                    const currentInLevel = total - lvl.min;
+                    const levelSpan = lvl.max - lvl.min;
+                    const percent = Math.min(100, Math.max(0, (currentInLevel / levelSpan) * 100));
+                    return { ...lvl, currentInLevel, levelSpan, percent, isMaxed: false };
+                }
+            }
+            return { ...LEVELS[0], currentInLevel: 0, levelSpan: 25000, percent: 0, isMaxed: false };
+        }
+
+        // Registrar una nueva venta
+        function addSale(amount, note = '', eventObj = null) {
+            const numericAmount = parseFloat(amount);
+            if (isNaN(numericAmount) || numericAmount <= 0) {
+                showToast("Ingresa un monto válido mayor a $0", "⚠️");
+                return;
+            }
+
+            const prevTotal = getTotalSales();
+            const prevLevel = getLevelInfo(prevTotal).level;
+
+            const newSale = {
+                id: Date.now().toString(36) + Math.random().toString(36).substring(2, 6),
+                amount: numericAmount,
+                note: note.trim() || 'Venta registrada',
+                timestamp: new Date().toISOString()
+            };
+
+            state.sales.unshift(newSale);
+
+            const newTotal = getTotalSales();
+            const newLevelObj = getLevelInfo(newTotal);
+
+            // Efectos visuales de impacto
+            triggerImpactEffects(numericAmount, eventObj);
+
+            // Verificar logros nuevos
+            checkNewAchievements(newTotal);
+
+            // Verificar subida de nivel o victoria de los 400K
+            if (newTotal >= GOAL_AMOUNT && !state.goalCelebrated) {
+                state.goalCelebrated = true;
+                playArcadeSound('levelup');
+                launchConfetti(160);
+                openLevelUpModal(
+                    "🏆",
+                    "¡MISIÓN CUMPLIDA AL 100%!",
+                    "¡DERROTASTE LOS $400,000!",
+                    `¡Increíble hazaña! Has acumulado ${formatMXN(newTotal)} MXN y te has convertido en la máxima Leyenda de Ventas.`
+                );
+            } else if (newLevelObj.level > prevLevel) {
+                playArcadeSound('levelup');
+                launchConfetti(90);
+                openLevelUpModal(
+                    "⚔️",
+                    `¡JEFE DERROTADO! • NIVEL ${newLevelObj.level}`,
+                    `RANGO: ${newLevelObj.title.toUpperCase()}`,
+                    `Has desbloqueado un nuevo desafío: ${newLevelObj.boss}. ¡Sigue así!`
+                );
+            } else {
+                playArcadeSound(numericAmount >= 10000 ? 'crit' : 'coin');
+                if (numericAmount >= 10000) launchConfetti(35);
+            }
+
+            saveState();
+            renderUI();
+        }
+
+        // Botones de venta rápida
+        function quickSale(amount, event) {
+            const labels = {
+                500: 'Venta rápida +$500',
+                1000: 'Combo +$1,000',
+                2500: 'Súper venta +$2,500',
+                5000: 'Ultra venta +$5,000',
+                10000: '🔥 Golpe Crítico +$10,000'
+            };
+            addSale(amount, labels[amount] || 'Venta rápida', event);
+        }
+
+        // Formulario de venta personalizada
+        function handleCustomSale(event) {
+            event.preventDefault();
+            const amountInput = document.getElementById('custom-amount');
+            const noteInput = document.getElementById('custom-note');
+            const submitBtn = document.getElementById('btn-submit-sale');
+
+            const val = parseFloat(amountInput.value);
+            if (isNaN(val) || val <= 0) {
+                showToast("Escribe un monto mayor a $0", "⚠️");
+                return;
+            }
+
+            // Obtener posición del botón para el texto flotante
+            const rect = submitBtn.getBoundingClientRect();
+            const fakeEvent = {
+                clientX: rect.left + rect.width / 2,
+                clientY: rect.top
+            };
+
+            addSale(val, noteInput.value, fakeEvent);
+
+            amountInput.value = '';
+            noteInput.value = '';
+            amountInput.blur();
+        }
+
+        // Eliminar / deshacer una venta
+        function deleteSale(id) {
+            const index = state.sales.findIndex(s => s.id === id);
+            if (index === -1) return;
+
+            const removed = state.sales[index];
+            state.sales.splice(index, 1);
+
+            if (getTotalSales() < GOAL_AMOUNT) {
+                state.goalCelebrated = false;
+            }
+
+            playArcadeSound('delete');
+            saveState();
+            renderUI();
+            showToast(`Venta de ${formatMXN(removed.amount)} eliminada`, "↩️");
+        }
+
+        // Verificar logros desbloqueados
+        function checkNewAchievements(total) {
+            ACHIEVEMENTS.forEach(ach => {
+                if (!state.unlockedAchievements.includes(ach.id)) {
+                    if (ach.check(state.sales, total)) {
+                        state.unlockedAchievements.push(ach.id);
+                        showToast(`🏆 Logro desbloqueado: ${ach.name}`, ach.icon);
+                    }
+                }
+            });
+        }
+
+        // Efectos visuales: sacudida + texto flotante (+XP)
+        function triggerImpactEffects(amount, eventObj) {
+            const heroCard = document.getElementById('hero-card');
+            heroCard.classList.remove('shake-hit');
+            void heroCard.offsetWidth; // Reiniciar animación CSS
+            heroCard.classList.add('shake-hit');
+
+            // Crear texto flotante
+            const floater = document.createElement('div');
+            floater.className = 'floating-xp';
+            const isCrit = amount >= 10000;
+            floater.style.color = isCrit ? '#ffd700' : '#00f0ff';
+            floater.style.textShadow = isCrit
+                ? '0 0 12px rgba(255, 215, 0, 0.9)'
+                : '0 0 10px rgba(0, 240, 255, 0.9)';
+            floater.style.fontSize = isCrit ? '1.5rem' : '1.2rem';
+            floater.textContent = `+${formatMXN(amount)} XP${isCrit ? ' 💥' : ''}`;
+
+            const x = eventObj && eventObj.clientX ? eventObj.clientX : window.innerWidth / 2;
+            const y = eventObj && eventObj.clientY ? eventObj.clientY : window.innerHeight / 2;
+
+            floater.style.left = Math.min(window.innerWidth - 140, Math.max(20, x - 50)) + 'px';
+            floater.style.top = Math.max(40, y - 20) + 'px';
+
+            document.body.appendChild(floater);
+            setTimeout(() => floater.remove(), 1200);
+        }
+
+        // Renderizar toda la interfaz
+        function renderUI() {
+            const total = getTotalSales();
+            const lvl = getLevelInfo(total);
+            const remainingGoal = Math.max(0, GOAL_AMOUNT - total);
+            const globalPercent = Math.min(100, (total / GOAL_AMOUNT) * 100);
+
+            // Audio Icon
+            document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+
+            // Encabezado de Nivel y Jefe
+            document.getElementById('level-badge').textContent = `LVL ${lvl.level} / ${LEVELS.length}`;
+            document.getElementById('rank-title').textContent = lvl.title;
+            document.getElementById('boss-name').textContent = total >= GOAL_AMOUNT ? '👑 ¡JEFE FINAL DERROTADO!' : lvl.boss;
+
+            // Monto Total y Faltante
+            document.getElementById('total-sales-display').textContent = formatMXN(total);
+            const remEl = document.getElementById('remaining-goal-text');
+            if (remainingGoal === 0) {
+                remEl.innerHTML = `<span class="text-cyber-gold font-bold">🎉 ¡META DE $400,000 COMPLETADA! ERES IMPARABLE</span>`;
+            } else {
+                remEl.innerHTML = `Faltan <span class="text-cyber-pink font-bold">${formatMXN(remainingGoal)}</span> para derrotar la meta final`;
+            }
+
+            // Barra de XP del Nivel
+            if (lvl.isMaxed) {
+                document.getElementById('level-xp-text').textContent = `Nivel Máximo Alcanzado`;
+                document.getElementById('level-percent-text').textContent = `100%`;
+                document.getElementById('level-progress-bar').style.width = `100%`;
+            } else {
+                document.getElementById('level-xp-text').textContent = `Nivel ${lvl.level}: ${formatMXN(lvl.currentInLevel)} / ${formatMXN(lvl.levelSpan)}`;
+                document.getElementById('level-percent-text').textContent = `${Math.floor(lvl.percent)}%`;
+                document.getElementById('level-progress-bar').style.width = `${lvl.percent}%`;
+            }
+
+            // Barra Global 400K
+            document.getElementById('global-percent-text').textContent = `${globalPercent.toFixed(1)}%`;
+            document.getElementById('global-progress-bar').style.width = `${globalPercent}%`;
+
+            // Estadísticas KPI
+            const count = state.sales.length;
+            const maxSale = count > 0 ? Math.max(...state.sales.map(s => s.amount)) : 0;
+            const avgSale = count > 0 ? total / count : 0;
+            const toNextLevel = lvl.isMaxed ? 0 : Math.max(0, lvl.max - total);
+
+            document.getElementById('stat-count').textContent = count;
+            document.getElementById('stat-max').textContent = formatMXN(maxSale);
+            document.getElementById('stat-next-lvl').textContent = lvl.isMaxed ? 'MAX' : formatMXN(toNextLevel);
+            document.getElementById('stat-avg').textContent = formatMXN(avgSale);
+
+            // Renderizar Logros
+            renderAchievements();
+
+            // Renderizar Historial
+            renderHistory();
+        }
+
+        function renderAchievements() {
+            const grid = document.getElementById('achievements-grid');
+            const counter = document.getElementById('achievements-counter');
+            counter.textContent = `${state.unlockedAchievements.length} / ${ACHIEVEMENTS.length}`;
+
+            grid.innerHTML = ACHIEVEMENTS.map(ach => {
+                const unlocked = state.unlockedAchievements.includes(ach.id);
+                return `
+                    <div class="rounded-2xl p-3 border transition-all flex items-center gap-2.5 ${
+                        unlocked 
+                        ? 'bg-gradient-to-br from-slate-900 to-amber-950/30 border-cyber-gold/70 shadow-md' 
+                        : 'bg-slate-950/60 border-slate-800/80 opacity-50 grayscale'
+                    }">
+                        <div class="text-2xl sm:text-3xl shrink-0">${unlocked ? ach.icon : '🔒'}</div>
+                        <div class="min-w-0">
+                            <p class="font-display font-bold text-xs text-white truncate">${ach.name}</p>
+                            <p class="text-[11px] text-slate-300 leading-tight mt-0.5">${ach.desc}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('sales-history-list');
+            const badge = document.getElementById('history-badge');
+            badge.textContent = `${state.sales.length} ${state.sales.length === 1 ? 'registro' : 'registros'}`;
+
+            if (state.sales.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-8 px-4 border border-dashed border-slate-800 rounded-2xl">
+                        <p class="text-3xl mb-2">🎮</p>
+                        <p class="font-display font-bold text-sm text-slate-300">¡Aún no hay ventas en tu bitácora!</p>
+                        <p class="text-xs text-slate-500 mt-1">Usa los botones rápidos o ingresa un monto arriba para empezar tu aventura.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = state.sales.map(sale => {
+                const dateObj = new Date(sale.timestamp);
+                const dateStr = dateObj.toLocaleDateString('es-MX', { day: '2-digit', month: 'short' });
+                const timeStr = dateObj.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+                const isCrit = sale.amount >= 10000;
+
+                return `
+                    <div class="flex items-center justify-between bg-slate-950/80 hover:bg-slate-900 border ${isCrit ? 'border-cyber-gold/50' : 'border-slate-800'} rounded-2xl p-3 transition">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-9 h-9 rounded-xl ${isCrit ? 'bg-amber-500/20 text-cyber-gold' : 'bg-cyan-500/15 text-cyber-cyan'} flex items-center justify-center font-bold text-base shrink-0">
+                                ${isCrit ? '💥' : '🪙'}
+                            </div>
+                            <div class="min-w-0">
+                                <p class="font-bold text-sm text-white truncate">${escapeHTML(sale.note)}</p>
+                                <p class="text-[11px] text-slate-400 font-semibold">${dateStr} • ${timeStr}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2.5 shrink-0 ml-2">
+                            <span class="font-display font-extrabold text-sm sm:text-base ${isCrit ? 'text-cyber-gold' : 'text-emerald-400'}">
+                                +${formatMXN(sale.amount)}
+                            </span>
+                            <button onclick="deleteSale('${sale.id}')" title="Deshacer / Eliminar venta"
+                                class="p-2 rounded-lg bg-slate-900 hover:bg-red-950 text-slate-400 hover:text-red-400 border border-slate-800 hover:border-red-500/40 transition text-xs">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Sanitizar texto de notas
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
+        // Alternar Audio
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            if (state.soundEnabled) playArcadeSound('coin');
+            saveState();
+            renderUI();
+            showToast(state.soundEnabled ? "Efectos de sonido activados" : "Sonido silenciado", state.soundEnabled ? "🔊" : "🔇");
+        }
+
+        // Modales
+        function openLevelUpModal(emoji, subtitle, title, desc) {
+            document.getElementById('modal-emoji').textContent = emoji;
+            document.getElementById('modal-subtitle').textContent = subtitle;
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-desc').textContent = desc;
+            const modal = document.getElementById('levelup-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLevelUpModal() {
+            const modal = document.getElementById('levelup-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function openSettingsModal() {
+            toggleResetConfirm(false);
+            const modal = document.getElementById('settings-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleResetConfirm(show) {
+            const box = document.getElementById('reset-confirm-box');
+            const btn = document.getElementById('btn-ask-reset');
+            if (show) {
+                box.classList.remove('hidden');
+                btn.classList.add('hidden');
+            } else {
+                box.classList.add('hidden');
+                btn.classList.remove('hidden');
+            }
+        }
+
+        function executeReset() {
+            state.sales = [];
+            state.unlockedAchievements = [];
+            state.goalCelebrated = false;
+            saveState();
+            renderUI();
+            closeSettingsModal();
+            playArcadeSound('delete');
+            showToast("Partida reiniciada a $0 MXN", "🔄");
+        }
+
+        // Exportar respaldo en JSON
+        function exportDataJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+            const downloadAnchor = document.createElement('a');
+            const dateTag = new Date().toISOString().slice(0, 10);
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `sales_quest_400k_${dateTag}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast("Respaldo descargado correctamente", "💾");
+        }
+
+        // Importar respaldo JSON
+        function importDataJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (imported && Array.isArray(imported.sales)) {
+                        state.sales = imported.sales;
+                        state.unlockedAchievements = Array.isArray(imported.unlockedAchievements) ? imported.unlockedAchievements : [];
+                        state.goalCelebrated = !!imported.goalCelebrated;
+                        saveState();
+                        renderUI();
+                        closeSettingsModal();
+                        playArcadeSound('levelup');
+                        showToast("¡Partida restaurada con éxito!", "📂");
+                    } else {
+                        showToast("Archivo de respaldo inválido", "⚠️");
+                    }
+                } catch (err) {
+                    showToast("Error al leer el archivo JSON", "⚠️");
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // Toast Banner
+        let toastTimeout = null;
+        function showToast(msg, icon = "✨") {
+            const banner = document.getElementById('toast-banner');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+
+            banner.classList.remove('opacity-0', 'translate-y-4');
+            banner.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.add('opacity-0', 'translate-y-4');
+                banner.classList.remove('opacity-100', 'translate-y-0');
+            }, 2600);
+        }
+
+        /**
+         * ============================================================================
+         * MOTOR DE CONFETI / PARTÍCULAS EN CANVAS
+         * ============================================================================
+         */
+        const canvas = document.getElementById('fx-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function launchConfetti(count = 60) {
+            const colors = ['#00f0ff', '#ffd700', '#ff0055', '#9d00ff', '#00ff88'];
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: window.innerWidth / 2 + (Math.random() - 0.5) * 180,
+                    y: window.innerHeight * 0.45,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: (Math.random() - 1.1) * 14,
+                    size: Math.random() * 7 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 12,
+                    life: 1.0
+                });
+            }
+            if (!animFrameId) animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.38; // Gravedad
+                p.rotation += p.rotSpeed;
+                p.life -= 0.015;
+
+                if (p.life <= 0 || p.y > canvas.height + 20) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = p.life;
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
+            }
+
+            if (particles.length > 0) {
+                animFrameId = requestAnimationFrame(animateConfetti);
+            } else {
+                animFrameId = null;
+            }
+        }
+
+        // Inicialización al cargar la página
+        window.onload = function() {
+            resizeCanvas();
+            loadState();
+            renderUI();
+        };
+    </script>
+</body>
+</html>
